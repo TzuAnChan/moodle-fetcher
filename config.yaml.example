@@ -1,0 +1,36 @@
+# moodle-fetcher 設定檔
+# 複製為 config.yaml 並修改路徑（config.yaml 已加入 .gitignore，每台機器各自設定）
+
+# Moodle 網站根網址（結尾不要加斜線）
+moodle_url: "https://moodle2.ntust.edu.tw"
+
+# 輸出的 todo 檔案（Obsidian vault 內的路徑）
+todo_file: "C:/Users/david/OneDrive/git-repos/exam-notes/Tool/Moodle Todo.md"
+
+# 每則項目的完整內文另存為獨立 md，放在這個資料夾（同樣在 vault 內，才能用 wikilink 跳轉）
+source_dir: "C:/Users/david/OneDrive/git-repos/exam-notes/Tool/Moodle Source"
+
+# wikilink 用的 vault 內相對路徑前綴（Obsidian 連結是相對 vault 根目錄，不是相對 todo_file）
+# 例如 vault 根目錄是 exam-notes/，source_dir 在 Tool/Moodle Source/ 底下，這裡就填 "Tool/Moodle Source"
+source_vault_prefix: "Tool/Moodle Source"
+
+# 本機狀態資料庫（記錄已同步過的項目 id，避免重複寫入），不要放進雲端同步資料夾
+db_path: "./data/state.json"
+
+# Playwright 瀏覽器設定檔存放位置（存 SSO session，不要提交進 git）
+browser_profile_dir: "./browser-profile"
+
+# 要抓取的項目類型
+fetch_assignments: true
+fetch_announcements: true
+fetch_messages: true
+
+# 作業：多少天內到期才列入（避免抓到學期初的舊作業），0 代表不限制
+assignment_lookahead_days: 60
+
+# 作業：即使已過期，多少天內未繳交的還是要列入（避免漏掉剛好卡過期線的）
+assignment_overdue_lookback_days: 14
+
+# 公告／訊息：初次執行時，只回溯抓最近幾天內的（之後靠 state db 增量抓新項目）
+announcement_lookback_days: 14
+message_lookback_days: 14

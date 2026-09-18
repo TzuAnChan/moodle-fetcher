@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+config.yaml
+data/
+browser-profile/
+*.egg-info/
+.pytest_cache/
+debug_output.json

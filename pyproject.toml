@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moodle-fetcher"
+version = "0.1.0"
+description = "Fetches Moodle assignments/announcements/messages into an Obsidian todo file"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.45.0",
+    "PyYAML>=6.0",
+    "markdownify>=0.13.0",
+    "python-dateutil>=2.9.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+moodle-fetcher = "moodle_fetcher.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
