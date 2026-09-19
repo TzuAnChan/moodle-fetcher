@@ -14,8 +14,20 @@ source_dir: "C:/Users/david/OneDrive/git-repos/exam-notes/Tool/Moodle Source"
 # 例如 vault 根目錄是 exam-notes/，source_dir 在 Tool/Moodle Source/ 底下，這裡就填 "Tool/Moodle Source"
 source_vault_prefix: "Tool/Moodle Source"
 
-# 本機狀態資料庫（記錄已同步過的項目 id，避免重複寫入），不要放進雲端同步資料夾
-db_path: "./data/state.json"
+# 本機 store（todo-sync 的本地快取：項目內容、完成狀態、待同步的變更）。
+# 不要放進 OneDrive / git 這類會同步檔案的資料夾，SQLite 檔案被雲端同步會損毀。
+store_path: "./data/store.db"
+
+# ---- 多機同步（選用；不設定就只在這台機器上運作）----
+# Turso 資料庫網址，例如 libsql://moodle-fetcher-yourname.turso.io
+sync_url: ""
+# Turso token。也可以改用環境變數 TURSO_AUTH_TOKEN。config.yaml 已在 .gitignore，但仍請勿外流。
+sync_auth_token: ""
+# 端對端加密金鑰：遠端資料庫只會存密文。用 `python -m todo_sync keygen` 產生一次，每台機器貼同一把。
+# 存一份到密碼管理員；金鑰遺失就無法解開遠端資料（本機資料不受影響）。也可改用環境變數 TODO_SYNC_KEY。
+sync_encryption_key: ""
+# 這台機器的識別名稱（英數字、底線、連字號）。留空會自動用「電腦名稱-隨機碼」，第一次決定後就固定。
+device_id: ""
 
 # Playwright 瀏覽器設定檔存放位置（存 SSO session，不要提交進 git）
 browser_profile_dir: "./browser-profile"
@@ -31,6 +43,6 @@ assignment_lookahead_days: 60
 # 作業：即使已過期，多少天內未繳交的還是要列入（避免漏掉剛好卡過期線的）
 assignment_overdue_lookback_days: 14
 
-# 公告／訊息：初次執行時，只回溯抓最近幾天內的（之後靠 state db 增量抓新項目）
+# 公告／訊息：初次執行時，只回溯抓最近幾天內的（之後靠 store 增量抓新項目）
 announcement_lookback_days: 14
 message_lookback_days: 14

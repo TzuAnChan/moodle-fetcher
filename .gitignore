@@ -7,3 +7,5 @@ browser-profile/
 *.egg-info/
 .pytest_cache/
 debug_output.json
+config.new.yaml
+config.yaml.bak

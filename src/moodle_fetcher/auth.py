@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from playwright.sync_api import BrowserContext, Page, sync_playwright
+from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, sync_playwright
 
 from .config import AppConfig
 
@@ -17,6 +17,10 @@ class SessionExpiredError(Exception):
 
 class AlreadyRunningError(Exception):
     pass
+
+
+class MoodleUnreachableError(Exception):
+    """連不上 Moodle（沒網路、學校網站掛了）。跟 session 過期是兩回事，不需要重新登入。"""
 
 
 @contextmanager
@@ -75,7 +79,10 @@ def moodle_session(config: AppConfig, headless: bool = True):
             )
             try:
                 page = context.new_page()
-                page.goto(f"{config.moodle_url_stripped}/my/", wait_until="networkidle")
+                try:
+                    page.goto(f"{config.moodle_url_stripped}/my/", wait_until="networkidle")
+                except PlaywrightError as e:
+                    raise MoodleUnreachableError(str(e).splitlines()[0]) from e
                 if _is_login_redirect(page.url, config):
                     raise SessionExpiredError(
                         "Moodle session 已過期或尚未登入，"

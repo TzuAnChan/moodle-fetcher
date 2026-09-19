@@ -28,6 +28,8 @@ def main() -> None:
         help="每 N 分鐘重複同步一次（不指定就只跑一次）",
     )
 
+    sub.add_parser("status", help="顯示本機 store 與遠端同步狀態，並實際同步一次（不抓 Moodle）")
+
     debug_parser = sub.add_parser("debug", help="呼叫單一 ajax methodname，印出原始 JSON（除錯用）")
     debug_parser.add_argument("methodname")
     debug_parser.add_argument("--args", default="{}", help="JSON 格式的參數")
@@ -44,10 +46,29 @@ def main() -> None:
     elif args.command == "sync":
         if args.loop:
             while True:
-                run_sync(config)
+                try:
+                    run_sync(config)
+                except Exception:
+                    logging.getLogger("moodle_fetcher").exception("這一輪同步失敗，下一輪再試")
                 time.sleep(args.loop * 60)
         else:
             run_sync(config)
+    elif args.command == "status":
+        from .storage import open_store
+
+        store = open_store(config)
+        try:
+            result = store.sync()
+            print(f"裝置：{store.device_id}")
+            print(f"本地項目數：{len(store.items())}")
+            print(f"遠端：{'未設定（只在本機）' if not config.sync_url else config.sync_url}")
+            if config.sync_url:
+                print(f"加密金鑰指紋：{store.remote.cipher.fingerprint}（各台機器必須一致）")
+                print(f"同步結果：{'OK' if result.ok else '失敗 - ' + str(result.error)}")
+                print(f"這次推送 {result.pushed} 筆、拉取 {result.pulled} 筆")
+            print(f"待同步：{store.pending_count()} 筆")
+        finally:
+            store.close()
     elif args.command == "debug":
         from pathlib import Path
 

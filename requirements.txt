@@ -1,3 +1,4 @@
+-e ../../todo-sync
 playwright>=1.45.0
 PyYAML>=6.0
 markdownify>=0.13.0
